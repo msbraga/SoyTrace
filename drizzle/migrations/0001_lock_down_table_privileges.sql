@@ -1,0 +1,22 @@
+revoke all on all tables in schema public from anon, authenticated;
+revoke all on all sequences in schema public from anon, authenticated;
+alter default privileges in schema public revoke all on tables from anon, authenticated;
+alter default privileges in schema public revoke all on sequences from anon, authenticated;
+
+grant select on public.profiles to authenticated;
+grant update (nome, empresa, telefone, idioma) on public.profiles to authenticated;
+grant select on public.user_roles to authenticated;
+grant select, insert, update, delete on public.fazendas, public.talhoes to authenticated;
+grant select on public.lotes to authenticated;
+grant update (volume_t, safra, qr_status) on public.lotes to authenticated;
+grant select on public.lote_vinculos to authenticated;
+grant select, insert on public.documentos to authenticated;
+grant update (excluido_em, excluido_por) on public.documentos to authenticated;
+grant select, insert on public.eventos_rastreamento to authenticated;
+grant select, insert on public.viagens to authenticated;
+grant update (fim) on public.viagens to authenticated;
+grant select, insert on public.posicoes to authenticated;
+grant select on public.verificacoes_desmatamento to authenticated;
+grant select on public.audit_log to authenticated;
+grant all on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;

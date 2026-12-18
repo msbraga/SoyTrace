@@ -1,0 +1,2 @@
+ALTER TYPE public.verificacao_resultado ADD VALUE IF NOT EXISTS 'atencao';
+COMMENT ON TYPE public.verificacao_resultado IS 'conforme, atencao, nao_conforme. O valor inconclusivo esta DEPRECATED: substituido por atencao.';

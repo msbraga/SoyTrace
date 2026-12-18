@@ -1,0 +1,62 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797596450112,
+      "tag": "0000_soytrace_base_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797597254888,
+      "tag": "0001_lock_down_table_privileges",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797597776183,
+      "tag": "0002_rls_audit_fixes",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797599463685,
+      "tag": "0003_documentos_e_auditoria",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797599536470,
+      "tag": "0004_documentos_consulta_e_vencimento",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797600070458,
+      "tag": "0005_documentos_registro_idempotente",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797602034725,
+      "tag": "0006_conformidade_status_atencao",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797602103666,
+      "tag": "0007_conformidade_ambiental",
+      "breakpoints": true
+    }
+  ]
+}

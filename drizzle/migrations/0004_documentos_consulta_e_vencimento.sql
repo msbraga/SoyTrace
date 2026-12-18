@@ -1,0 +1,14 @@
+CREATE OR REPLACE FUNCTION public.listar_documentos(_lote uuid DEFAULT NULL,_tipo text DEFAULT '',_status text DEFAULT '',_de date DEFAULT NULL,_ate date DEFAULT NULL,_pagina integer DEFAULT 1) RETURNS TABLE(documento jsonb,vigente boolean,codigo text) LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$
+WITH permitidos AS (SELECT d.*,l.codigo,(CASE WHEN d.tipo='area_declarada' THEN d.oficial ELSE d.versao=(SELECT max(v.versao) FROM public.documentos v WHERE v.lote_id=d.lote_id AND v.tipo=d.tipo AND (d.tipo<>'outros' OR lower(btrim(v.titulo))=lower(btrim(d.titulo)))) END) vigente FROM public.documentos d JOIN public.lotes l ON l.id=d.lote_id WHERE (d.lote_id IN (SELECT public.user_lote_ids()) OR public.is_admin()) AND (_lote IS NULL OR d.lote_id=_lote) AND (_tipo='' OR d.tipo=_tipo) AND (_de IS NULL OR d.validade>=_de) AND (_ate IS NULL OR d.validade<=_ate)), filtrados AS (SELECT * FROM permitidos WHERE CASE _status WHEN 'excluido' THEN excluido_em IS NOT NULL WHEN 'historico' THEN excluido_em IS NULL AND NOT vigente WHEN 'vencido' THEN excluido_em IS NULL AND vigente AND validade<(now() AT TIME ZONE 'America/Sao_Paulo')::date WHEN 'a_vencer' THEN excluido_em IS NULL AND vigente AND validade BETWEEN (now() AT TIME ZONE 'America/Sao_Paulo')::date AND (now() AT TIME ZONE 'America/Sao_Paulo')::date+30 WHEN 'vigente' THEN excluido_em IS NULL AND vigente AND (validade IS NULL OR validade>=(now() AT TIME ZONE 'America/Sao_Paulo')::date) ELSE true END)
+SELECT to_jsonb(f)-'poligono'-'codigo'-'vigente',f.vigente,f.codigo FROM filtrados f ORDER BY f.enviado_em DESC,f.id DESC LIMIT 31 OFFSET (greatest(1,least(_pagina,100000))-1)*30;
+$$;
+REVOKE ALL ON FUNCTION public.listar_documentos(uuid,text,text,date,date,integer) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.listar_documentos(uuid,text,text,date,date,integer) TO authenticated,service_role;
+CREATE OR REPLACE FUNCTION public.conciliar_qr_validade() RETURNS void LANGUAGE sql SECURITY DEFINER SET search_path=public AS $$
+ UPDATE public.lotes l SET qr_status=CASE WHEN cardinality(public.documentacao_faltante(l.id))=0 THEN 'ativo'::public.qr_status ELSE 'rascunho'::public.qr_status END WHERE l.qr_status<>'encerrado' AND l.qr_status IS DISTINCT FROM CASE WHEN cardinality(public.documentacao_faltante(l.id))=0 THEN 'ativo'::public.qr_status ELSE 'rascunho'::public.qr_status END;
+$$;
+REVOKE ALL ON FUNCTION public.conciliar_qr_validade() FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.conciliar_qr_validade() TO service_role;
+CREATE EXTENSION IF NOT EXISTS pg_cron;
+SELECT cron.schedule('soytrace-qr-validade','1 3 * * *','SELECT public.conciliar_qr_validade();');
+SELECT public.conciliar_qr_validade();
